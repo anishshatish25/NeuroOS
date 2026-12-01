@@ -1,0 +1,47 @@
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ── Secrets — NEVER commit ───────────────────────────────────
+.env
+
+# ── Database & runtime data ──────────────────────────────────
+*.db
+*.db-journal
+*.sqlite3
+data/logs/
+data/documents/
+data/system_history/
+
+# ── ML models (large binary files) ──────────────────────────
+# Uncomment below if you want to exclude trained models
+# backend/models/saved_models/*.joblib
+
+# ── IDE / Editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Pytest cache ─────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+
+# ── Logs ─────────────────────────────────────────────────────
+*.log

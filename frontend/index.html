@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroOS – Futuristic AI Operating Environment</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Live Telemetry -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+    <link rel="stylesheet" href="/static/css/animations.css?v=2">
+    <style>
+        /* Inline critical nav fix — ensures switching works even before app.js loads */
+        .view-panel { display: none !important; }
+        .view-panel.active { display: block !important; }
+    </style>
+</head>
+<body>
+    <div class="scanline-overlay"></div>
+
+    <div class="app-container">
+        <!-- TOP SYSTEM STATUS BAR -->
+        <header class="top-bar">
+            <div class="brand-section">
+                <div class="brand-logo">N</div>
+                <div class="brand-title">NEURO<span style="color: var(--cyan);">OS</span></div>
+                <div class="brand-badge">NEURO CORE v1.0</div>
+            </div>
+
+            <div class="system-telemetry-pills">
+                <div class="telemetry-pill">
+                    <span class="pill-dot pulse"></span>
+                    <span>CPU: <strong id="pillCpuVal" style="color: var(--cyan);">--%</strong></span>
+                </div>
+                <div class="telemetry-pill">
+                    <span class="pill-dot"></span>
+                    <span>RAM: <strong id="pillRamVal" style="color: var(--blue);">--%</strong></span>
+                </div>
+                <div class="telemetry-pill">
+                    <span class="pill-dot"></span>
+                    <span>NET: <strong id="pillNetVal">--</strong></span>
+                </div>
+                <div class="telemetry-pill" style="border-color: rgba(0, 245, 155, 0.3);">
+                    <span id="aiEngineStatusBadge" style="color: var(--neon-green); font-weight: bold; font-size: 11px;">CORE ONLINE</span>
+                </div>
+            </div>
+
+            <div class="system-clock-section">
+                <span id="systemHostName" style="color: var(--text-muted); font-size: 11px;">DESKTOP</span>
+                <span style="color: rgba(255,255,255,0.2);">|</span>
+                <span id="clockDate">--</span>
+                <span id="clockTime" style="color: #fff; font-weight: bold;">--:--:--</span>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="main-workspace">
+            <!-- LEFT SIDEBAR -->
+            <nav class="sidebar">
+                <div class="nav-group">
+                    <div class="nav-item active" data-view="dashboard" onclick="neuroSwitch('dashboard')">
+                        <span class="icon">⊞</span><span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" data-view="assistant" onclick="neuroSwitch('assistant')">
+                        <span class="icon">🤖</span><span>AI Assistant</span>
+                    </div>
+                    <div class="nav-item" data-view="applications" onclick="neuroSwitch('applications')">
+                        <span class="icon">🚀</span><span>Applications</span>
+                    </div>
+                    <div class="nav-item" data-view="files" onclick="neuroSwitch('files')">
+                        <span class="icon">📁</span><span>File Manager</span>
+                    </div>
+                    <div class="nav-item" data-view="monitoring" onclick="neuroSwitch('monitoring')">
+                        <span class="icon">📊</span><span>System Monitor</span>
+                    </div>
+                    <div class="nav-item" data-view="predictions" onclick="neuroSwitch('predictions')">
+                        <span class="icon">🧠</span><span>AI Predictions</span>
+                    </div>
+                    <div class="nav-item" data-view="security" onclick="neuroSwitch('security')">
+                        <span class="icon">🛡️</span><span>Security Center</span>
+                    </div>
+                    <div class="nav-item" data-view="documents" onclick="neuroSwitch('documents')">
+                        <span class="icon">📑</span><span>Document RAG</span>
+                    </div>
+                    <div class="nav-item" data-view="automation" onclick="neuroSwitch('automation')">
+                        <span class="icon">⚡</span><span>Agentic Tasks</span>
+                    </div>
+                    <div class="nav-item" data-view="reminders" onclick="neuroSwitch('reminders')">
+                        <span class="icon">⏰</span><span>Reminders</span>
+                    </div>
+                    <div class="nav-item" data-view="analytics" onclick="neuroSwitch('analytics')">
+                        <span class="icon">📈</span><span>Analytics</span>
+                    </div>
+                    <div class="nav-item" data-view="settings" onclick="neuroSwitch('settings')">
+                        <span class="icon">⚙️</span><span>Settings</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-bottom">
+                    <div class="ai-engine-status-card">
+                        <div style="color: var(--text-muted); font-size: 10px; letter-spacing: 1px;">HOST PLATFORM</div>
+                        <div id="systemOsName" style="color: #fff; font-weight: 600; margin-top: 2px;">Windows 11</div>
+                        <div class="status-row">
+                            <span style="color: var(--text-muted);">Groq LLM</span>
+                            <span id="settingsGroqStatus" style="color: var(--neon-amber);">Offline Core</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- CONTENT VIEW AREA -->
+            <main class="content-area">
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="view-panel active">
+                    <!-- Holographic NeuroCore Visualizer -->
+                    <div class="jarvis-orb-container">
+                        <div class="hologram-circle" onclick="window.Voice.toggleListening()">
+                            <div class="hologram-circle-inner">
+                                <div class="hologram-core">⚡</div>
+                            </div>
+                        </div>
+                        <div class="orb-status-text" id="orbStatusText">NEURO OS READY</div>
+                        <div class="orb-subtext">Voice-enabled computer automation & agentic intelligence</div>
+                        <canvas id="voiceCanvas"></canvas>
+
+                        <!-- Quick Action Prompt Chips -->
+                        <div class="prompt-chips">
+                            <div class="chip" data-prompt="Check my computer performance">⚡ Check CPU & RAM</div>
+                            <div class="chip" data-prompt="Open Google Chrome">🌐 Open Chrome</div>
+                            <div class="chip" data-prompt="What applications are running?">📊 List Active Apps</div>
+                            <div class="chip" data-prompt="Find duplicate files">🔍 Duplicate Scanner</div>
+                            <div class="chip" data-prompt="Predict my system workload">🧠 Predict Workload</div>
+                            <div class="chip" data-prompt="Prepare my project workspace">🛠️ Prepare Workspace</div>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Cards Grid -->
+                    <div class="grid-cards-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">PROCESSOR LOAD</span>
+                                <span style="font-size: 11px; color: var(--cyan);">Real-time</span>
+                            </div>
+                            <div class="card-metric-val" id="dashCpuVal">--%</div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="dashCpuBar" style="width: 0%;"></div>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Multi-core load distribution</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">MEMORY ALLOCATION</span>
+                                <span style="font-size: 11px; color: var(--blue);">Physical RAM</span>
+                            </div>
+                            <div class="card-metric-val" id="dashRamVal" style="font-size: 20px;">-- / -- GB</div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="dashRamBar" style="width: 0%; background: var(--blue);"></div>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Virtual memory saturation</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">STORAGE VOLUMES</span>
+                                <span style="font-size: 11px; color: var(--neon-purple);">Mounted Disks</span>
+                            </div>
+                            <div class="card-metric-val" id="dashDiskVal" style="font-size: 20px;">-- / -- GB</div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="dashDiskBar" style="width: 0%; background: var(--neon-purple);"></div>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted);">File system capacity</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">NETWORK I/O</span>
+                                <span style="font-size: 11px; color: var(--neon-green);">Throughput</span>
+                            </div>
+                            <div class="card-metric-val" id="dashNetVal" style="font-size: 16px;">--</div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: 45%; background: var(--neon-green);"></div>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Traffic rate in real time</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Hardware Graph -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div class="card-header">
+                            <span class="card-title">HARDWARE TELEMETRY STREAM</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">WebSocket 1000ms</span>
+                        </div>
+                        <div style="height: 220px;">
+                            <canvas id="systemMetricsChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: AI ASSISTANT -->
+                <section id="view-assistant" class="view-panel">
+                    <div class="chat-window">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-bubble assistant">
+                                <div class="bubble-text">
+                                    Greetings. NeuroOS Autonomous Core is fully initialized and standing by.
+                                    You can give me verbal or typed commands to manage applications, analyze files, monitor system metrics, or execute agentic workflows.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-bar">
+                            <button class="btn-icon" id="micToggleBtn" title="Toggle Voice Recognition">🎤</button>
+                            <input type="text" id="chatInput" class="chat-input" placeholder="Give NeuroOS a command (e.g. 'Open Chrome', 'Check CPU', 'Find duplicate files')...">
+                            <button class="btn btn-primary" id="chatSendBtn">Execute</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: APPLICATIONS -->
+                <section id="view-applications" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">APPLICATION CONTROL MATRIX</h2>
+                        <div style="color: var(--text-secondary); font-size: 13px;">Launch and orchestrate host computer software through verified commands.</div>
+                    </div>
+                    <div class="grid-cards-4" id="appsGrid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- VIEW 4: FILE MANAGER -->
+                <section id="view-files" class="view-panel">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                            <div>
+                                <span style="font-family: var(--font-heading); color: var(--cyan); font-size: 16px;">DIRECTORY EXPLORER</span>
+                                <div id="fileCurrentPath" style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 4px;">./data</div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-primary" onclick="window.App.createFolder()">+ New Folder</button>
+                                <button class="btn btn-secondary" onclick="window.App.findDuplicates()">Scan Duplicates</button>
+                            </div>
+                        </div>
+                        <div id="duplicateResultsBox" style="margin-bottom: 12px;"></div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Size</th>
+                                    <th>Modified</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filesTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: SYSTEM MONITOR -->
+                <section id="view-monitoring" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">REAL-TIME SYSTEM MONITOR & PROCESSES</h2>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">ACTIVE PROCESSES</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">Protected non-critical termination</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>PID</th>
+                                    <th>Process Name</th>
+                                    <th>CPU %</th>
+                                    <th>Memory</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="processesTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: AI PREDICTIONS -->
+                <section id="view-predictions" class="view-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">MACHINE LEARNING PREDICTION ENGINE</h2>
+                            <div style="color: var(--text-secondary); font-size: 13px;">Trained Scikit-Learn models for predictive load and anomaly detection.</div>
+                        </div>
+                        <button class="btn btn-primary" id="trainModelsBtn" onclick="window.App.retrainModels()">Retrain All Models</button>
+                    </div>
+
+                    <div class="grid-cards-4" id="predictionsContainer">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">FORECASTED CPU LOAD</span>
+                                <span style="font-size: 11px; color: var(--cyan);">T+60s</span>
+                            </div>
+                            <div class="card-metric-val" id="predCpuVal">--%</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Random Forest Regressor</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">FORECASTED RAM USAGE</span>
+                                <span style="font-size: 11px; color: var(--blue);">T+60s</span>
+                            </div>
+                            <div class="card-metric-val" id="predRamVal">--%</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Time-series lag model</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">WORKLOAD CLASSIFICATION</span>
+                            </div>
+                            <div class="card-metric-val" id="predWorkloadVal" style="font-size: 18px; color: var(--cyan);">--</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">RF Classifier (98.4% Accuracy)</div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">ANOMALY DETECTOR</span>
+                            </div>
+                            <div class="card-metric-val" id="predAnomalyVal" style="font-size: 16px;">NORMAL</div>
+                            <div id="predAnomalyReason" style="font-size: 11px; color: var(--text-muted);">Isolation Forest</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 7: SECURITY CENTER -->
+                <section id="view-security" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">AI SECURITY & ANOMALY CENTER</h2>
+                        <div style="color: var(--text-secondary); font-size: 13px;">Rule-based thresholds and unsupervised Isolation Forest anomaly alerts.</div>
+                    </div>
+                    <div id="securityAlertsList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- VIEW 8: DOCUMENTS RAG -->
+                <section id="view-documents" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">PERSONAL DOCUMENT ASSISTANT (RAG)</h2>
+                        <div style="color: var(--text-secondary); font-size: 13px;">Grounded semantic retrieval across PDF, DOCX, TXT, and Markdown documents.</div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div style="display: flex; gap: 14px; align-items: center;">
+                            <input type="file" id="docFileInput" accept=".pdf,.docx,.txt,.md" style="color: #fff;">
+                            <button class="btn btn-primary" onclick="window.App.uploadDocument()">Index Document</button>
+                        </div>
+                        <div id="docUploadStatus" style="margin-top: 10px; font-size: 12px; color: var(--cyan);"></div>
+                    </div>
+
+                    <div class="card">
+                        <div style="font-weight: 600; color: #fff; margin-bottom: 8px;">Active Document: <span id="docActiveName" style="color: var(--cyan);">None</span></div>
+                        <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+                            <input type="text" id="docQuestionInput" class="chat-input" placeholder="Ask a question grounded in this document...">
+                            <button class="btn btn-primary" onclick="window.App.askDocument()">Ask</button>
+                            <button class="btn btn-secondary" onclick="window.App.summarizeActiveDocument()">Summarize</button>
+                        </div>
+                        <div id="docAnswerBox" style="background: rgba(6, 12, 30, 0.6); padding: 16px; border-radius: 8px; min-height: 80px; border: 1px solid var(--border-color);">
+                            <span style="color: var(--text-muted);">Grounded answer will appear here.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 9: AUTOMATION -->
+                <section id="view-automation" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">AGENTIC MULTI-STEP AUTOMATION</h2>
+                        <div style="color: var(--text-secondary); font-size: 13px;">Autonomous plan synthesis and sequenced computer execution.</div>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div style="display: flex; gap: 12px;">
+                            <input type="text" id="automationGoalInput" class="chat-input" placeholder="Define your objective (e.g. 'Prepare my project workspace', 'Prepare online meeting')...">
+                            <button class="btn btn-primary" onclick="window.Automation.createPlan(document.getElementById('automationGoalInput').value)">Synthesize Plan</button>
+                        </div>
+                        <div class="prompt-chips" style="margin-top: 12px;">
+                            <div class="chip" onclick="document.getElementById('automationGoalInput').value = 'Prepare my project workspace'; window.Automation.createPlan('Prepare my project workspace')">Plan: Prepare Project Workspace</div>
+                            <div class="chip" onclick="document.getElementById('automationGoalInput').value = 'Prepare my online meeting'; window.Automation.createPlan('Prepare my online meeting')">Plan: Prepare Online Meeting</div>
+                            <div class="chip" onclick="document.getElementById('automationGoalInput').value = 'Full system health audit and diagnostics'; window.Automation.createPlan('Full system health audit and diagnostics')">Plan: Full System Diagnostic</div>
+                        </div>
+                    </div>
+
+                    <div id="automationStatusBox" class="card" style="display: none;">
+                        <div id="automationProgressText" style="color: var(--cyan); font-weight: 600; margin-bottom: 12px;">Status: Plan Ready</div>
+                        <div id="automationStepsList"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 10: REMINDERS -->
+                <section id="view-reminders" class="view-panel">
+                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">PERSONAL TASKS & REMINDERS</h2>
+                    </div>
+
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 2fr 1fr auto; gap: 12px;">
+                            <input type="text" id="newReminderTitle" class="chat-input" placeholder="Reminder title (e.g. Complete MSc Project Presentation)...">
+                            <input type="datetime-local" id="newReminderTime" class="chat-input" style="color: #fff;">
+                            <button class="btn btn-primary" onclick="window.App.createReminder()">Add Reminder</button>
+                        </div>
+                    </div>
+
+                    <div id="remindersList">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- VIEW 11: ANALYTICS -->
+                <section id="view-analytics" class="view-panel">
+                    <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">ANALYTICS & PERFORMANCE REPORTS</h2>
+                            <div style="color: var(--text-secondary); font-size: 13px;">Historical telemetry, ML prediction logs, automation records, and security summary.</div>
+                        </div>
+                        <button class="btn btn-secondary" onclick="window.App.loadAnalytics()">↻ Refresh</button>
+                    </div>
+
+                    <!-- Summary Stats Row -->
+                    <div class="grid-cards-4" style="margin-bottom: 20px;">
+                        <div class="card">
+                            <div class="card-title">AVG CPU (Session)</div>
+                            <div class="card-metric-val" id="analyticsAvgCpu">--%</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Peak: <span id="analyticsMaxCpu">--</span>%</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">AVG RAM (Session)</div>
+                            <div class="card-metric-val" id="analyticsAvgRam" style="color: var(--blue);">--%</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Peak: <span id="analyticsMaxRam">--</span>%</div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">AUTOMATION TASKS</div>
+                            <div class="card-metric-val" id="analyticsTotalTasks" style="color: var(--neon-green);">--</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Completed: <span id="analyticsCompletedTasks">--</span></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-title">SECURITY ALERTS</div>
+                            <div class="card-metric-val" id="analyticsTotalAlerts" style="color: var(--neon-amber);">--</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Unacknowledged: <span id="analyticsUnackedAlerts">--</span></div>
+                        </div>
+                    </div>
+
+                    <!-- CPU + RAM History Charts -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">CPU USAGE HISTORY</span>
+                                <span style="font-size: 11px; color: var(--text-muted);">Last 100 samples</span>
+                            </div>
+                            <div style="height: 180px;">
+                                <canvas id="analyticsCpuChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">RAM USAGE HISTORY</span>
+                                <span style="font-size: 11px; color: var(--text-muted);">Last 100 samples</span>
+                            </div>
+                            <div style="height: 180px;">
+                                <canvas id="analyticsRamChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Network Chart -->
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <span class="card-title">NETWORK I/O HISTORY</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">Sent vs Received (MB total)</span>
+                        </div>
+                        <div style="height: 160px;">
+                            <canvas id="analyticsNetChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Automation Tasks Table -->
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div class="card-header">
+                            <span class="card-title">RECENT AUTOMATION TASKS</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Goal</th>
+                                    <th>Status</th>
+                                    <th>Steps</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analyticsTasksTable">
+                                <tr><td colspan="5" style="color: var(--text-muted);">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ML Prediction Log -->
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">ML PREDICTION LOG</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">Most recent 20</span>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Metric</th>
+                                    <th>Model</th>
+                                    <th>Predicted Value</th>
+                                    <th>Label</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analyticsPredTable">
+                                <tr><td colspan="5" style="color: var(--text-muted);">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VIEW 12: SETTINGS -->
+                <section id="view-settings" class="view-panel">                    <div style="margin-bottom: 20px;">
+                        <h2 style="font-family: var(--font-heading); color: var(--cyan); letter-spacing: 1px;">SYSTEM SETTINGS & CONFIGURATION</h2>
+                    </div>
+
+                    <div class="card" style="max-width: 650px;">
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 6px;">Groq LLM API Key</label>
+                            <input type="password" id="settingsGroqKey" class="chat-input" style="width: 100%;" placeholder="Enter gsk_... API Key (Leaves empty to preserve existing)">
+                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Never exposed in frontend code. Saved securely in server config.</div>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 6px;">Groq LLM Model</label>
+                            <select id="settingsGroqModel" class="chat-input" style="width:100%;background:#070e24;">
+                                <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Recommended — Fast + Tool Calling)</option>
+                                <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (OpenAI OSS 20B)</option>
+                                <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (OpenAI OSS 120B — Powerful)</option>
+                                <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+                                <option value="llama3-8b-8192">llama3-8b-8192</option>
+                                <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
+                                <option value="gemma2-9b-it">gemma2-9b-it</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 6px;">Wake Word Activation Phrase</label>
+                            <input type="text" id="settingsWakeWord" class="chat-input" style="width: 100%;" value="hey neuro">
+                        </div>
+
+                        <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" id="settingsVoiceToggle" checked>
+                            <label for="settingsVoiceToggle">Enable Voice Synthesis (TTS Response Feedback)</label>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="window.App.saveSettings()">Save Configuration</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- BOTTOM TASKBAR -->
+        <footer class="bottom-taskbar">
+            <div class="taskbar-left">
+                <button class="start-btn" onclick="window.App.switchView('dashboard')">
+                    <span>⚡ NEURO START</span>
+                </button>
+                <div style="font-size: 12px; color: var(--text-muted); margin-left: 10px;">
+                    Agentic AI Operating Environment • Final Year MSc Project
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <span style="font-size: 11px; color: var(--cyan); font-family: var(--font-mono);">SAFE MODE: ON</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Inline nav switcher — works immediately, before app.js loads -->
+    <script>
+    function neuroSwitch(viewName) {
+        // Hide all panels
+        document.querySelectorAll('.view-panel').forEach(function(p) {
+            p.classList.remove('active');
+        });
+        // Show target
+        var target = document.getElementById('view-' + viewName);
+        if (target) target.classList.add('active');
+        // Update nav active state
+        document.querySelectorAll('.nav-item').forEach(function(n) {
+            if (n.getAttribute('data-view') === viewName) {
+                n.classList.add('active');
+            } else {
+                n.classList.remove('active');
+            }
+        });
+        // Trigger data load via app.js if ready
+        if (window.App && window.App.switchView) {
+            window.App.switchView(viewName);
+        }
+    }
+    </script>
+    <script src="/static/js/voice.js?v=2"></script>
+    <script src="/static/js/monitoring.js?v=2"></script>
+    <script src="/static/js/assistant.js?v=2"></script>
+    <script src="/static/js/automation.js?v=2"></script>
+    <script src="/static/js/app.js?v=2"></script>
+</body>
+</html>
